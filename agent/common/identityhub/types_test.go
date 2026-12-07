@@ -25,9 +25,9 @@ import (
 func TestNewParticipantManifest_WithDefaults(t *testing.T) {
 	manifest := NewParticipantManifest("test-id", "did:web:foo", "http://example.com/credentialservice", "http://example.com/protocol", "http://example.com/dataservice")
 
-	require.Equal(t, manifest.CredentialServiceID, "test-id-credentialservice")
-	require.Equal(t, manifest.ProtocolServiceID, "test-id-dsp")
-	require.Equal(t, manifest.DataServiceID, "test-id-dataservice")
+	require.Equal(t, manifest.CredentialServiceID, "did:web:foo#test-id-credentialservice")
+	require.Equal(t, manifest.ProtocolServiceID, "did:web:foo#test-id-dsp")
+	require.Equal(t, manifest.DataServiceID, "did:web:foo#test-id-dataservice")
 	require.Equal(t, manifest.IsActive, true)
 	require.Equal(t, manifest.KeyGeneratorParameters.KeyID, "did:web:foo#"+DefaultKeyID)
 	_, err := uuid.Parse(manifest.KeyGeneratorParameters.PrivateKeyAlias)

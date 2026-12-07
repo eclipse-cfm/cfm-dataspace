@@ -43,15 +43,15 @@ type KeyGeneratorParameters struct {
 type ParticipantManifest struct {
 	// CredentialServiceURL the URL of the credential service, i.e. the query and storage endpoints of IdentityHub
 	CredentialServiceURL string
-	// CredentialServiceID the ID of the credential service. Defaults to "<PARTICIPANT_CONTEXT_ID>-credential-service"
+	// CredentialServiceID the ID of the credential service. IdentityHub requires it to be an absolute URI. Defaults to "<DID>#<PARTICIPANT_CONTEXT_ID>-credentialservice"
 	CredentialServiceID string
 	// ProtocolServiceURL the URL of the protocol service, i.e. the DSP protocol endpoint of the control plane
 	ProtocolServiceURL string
-	// ProtocolServiceID the ID of the protocol service. Defaults to "<PARTICIPANT_CONTEXT_ID>-dsp"
+	// ProtocolServiceID the ID of the protocol service. IdentityHub requires it to be an absolute URI. Defaults to "<DID>#<PARTICIPANT_CONTEXT_ID>-dsp"
 	ProtocolServiceID string
 	// DataServiceURL the URL of the data service
 	DataServiceURL string
-	// DataServiceID the ID of the data service. Defaults to "<PARTICIPANT_CONTEXT_ID>-dataservice"
+	// DataServiceID the ID of the data service. IdentityHub requires it to be an absolute URI. Defaults to "<DID>#<PARTICIPANT_CONTEXT_ID>-dataservice"
 	DataServiceID string
 	// IsActive indicates whether the participant is set to "active" after creation. Defaults to true
 	IsActive bool
@@ -83,11 +83,11 @@ func NewParticipantManifest(
 		ParticipantContextID: participantContextID,
 		DID:                  did,
 		CredentialServiceURL: credentialServiceURL,
-		CredentialServiceID:  participantContextID + "-credentialservice",
+		CredentialServiceID:  did + "#" + participantContextID + "-credentialservice",
 		ProtocolServiceURL:   protocolServiceURL,
-		ProtocolServiceID:    participantContextID + "-dsp",
+		ProtocolServiceID:    did + "#" + participantContextID + "-dsp",
 		DataServiceURL:       dataServiceURL,
-		DataServiceID:        participantContextID + "-dataservice",
+		DataServiceID:        did + "#" + participantContextID + "-dataservice",
 		IsActive:             true,
 		KeyGeneratorParameters: KeyGeneratorParameters{
 			KeyID:           DefaultKeyID,
