@@ -1,10 +1,10 @@
 module github.com/eclipse-cfm/cfm-dataspace
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/XSAM/otelsql v0.44.0
-	github.com/eclipse-cfm/cfm v0.1.1-0.20261216135701-9832f14d9542
+	github.com/eclipse-cfm/cfm v0.1.1-0.20261222131535-e1cdbb4d73b9
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/google/uuid v1.6.0
@@ -67,7 +67,7 @@ require (
 	github.com/moby/sys/userns v0.1.0 // indirect
 	github.com/moby/term v0.5.2 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
-	github.com/nats-io/nkeys v0.4.17 // indirect
+	github.com/nats-io/nkeys v0.5.1 // indirect
 	github.com/nats-io/nuid v1.0.1 // indirect
 	github.com/oaswrap/spec-ui v0.2.2 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
@@ -93,10 +93,10 @@ require (
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
-	go.opentelemetry.io/contrib/bridges/otelzap v0.21.0 // indirect
+	go.opentelemetry.io/contrib/bridges/otelzap v0.21.1 // indirect
 	go.opentelemetry.io/contrib/bridges/prometheus v0.73.0 // indirect
 	go.opentelemetry.io/contrib/exporters/autoexport v0.73.0 // indirect
-	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 // indirect
+	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc v0.24.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp v0.24.0 // indirect
 	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.48.0 // indirect

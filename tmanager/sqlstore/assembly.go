@@ -17,11 +17,11 @@ import (
 	"fmt"
 
 	"github.com/XSAM/otelsql"
+	"github.com/eclipse-cfm/cfm-dataspace/tmanager/api"
 	"github.com/eclipse-cfm/cfm/common/health"
 	"github.com/eclipse-cfm/cfm/common/sqlstore"
 	"github.com/eclipse-cfm/cfm/common/store"
 	"github.com/eclipse-cfm/cfm/common/system"
-	"github.com/eclipse-cfm/cfm-dataspace/tmanager/api"
 	_ "github.com/lib/pq" // Register PostgreSQL driver
 	semconv "go.opentelemetry.io/otel/semconv/v1.40.0"
 )
@@ -96,11 +96,13 @@ func (a *PostgresServiceAssembly) Prepare(ictx *system.InitContext) error {
 	return nil
 }
 
-func (a *PostgresServiceAssembly) Finalize() error {
-	if a.db != nil {
-		a.db.Close()
+// Shutdown closes the database. It is not closed in Finalize, since requests and messages that are still being handled then
+// use it.
+func (a *PostgresServiceAssembly) Shutdown() error {
+	if a.db == nil {
+		return nil
 	}
-	return nil
+	return a.db.Close()
 }
 
 func createTables(db *sql.DB) error {

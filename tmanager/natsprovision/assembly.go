@@ -16,10 +16,10 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/eclipse-cfm/cfm-dataspace/tmanager/api"
 	"github.com/eclipse-cfm/cfm/common/health"
 	"github.com/eclipse-cfm/cfm/common/natsclient"
 	"github.com/eclipse-cfm/cfm/common/system"
-	"github.com/eclipse-cfm/cfm-dataspace/tmanager/api"
 	"github.com/nats-io/nats.go/jetstream"
 )
 
@@ -102,12 +102,22 @@ func (a *natsOrchestrationServiceAssembly) setupConsumer(ctx context.Context) (j
 	return consumer, nil
 }
 
-func (a *natsOrchestrationServiceAssembly) Shutdown() error {
-	if a.processCancel != nil {
-		a.processCancel()
+// Finalize stops fetching orchestration responses and waits for the response that is being handled.
+func (a *natsOrchestrationServiceAssembly) Finalize() error {
+	if a.orchestrationClient == nil {
+		return nil
 	}
+	return a.orchestrationClient.Loop.Stop(natsclient.DefaultStopTimeout)
+}
+
+// Shutdown closes the connection before it cancels a handler that did not finish in time: a handler that fails because it
+// was canceled can then no longer acknowledge its message, so the message is redelivered.
+func (a *natsOrchestrationServiceAssembly) Shutdown() error {
 	if a.natsClient != nil {
 		a.natsClient.Connection.Close()
+	}
+	if a.processCancel != nil {
+		a.processCancel()
 	}
 	return nil
 }

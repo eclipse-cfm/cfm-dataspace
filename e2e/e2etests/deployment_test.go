@@ -18,13 +18,13 @@ import (
 	"time"
 
 	"github.com/eclipse-cfm/cfm-dataspace/dataspace"
+	"github.com/eclipse-cfm/cfm-dataspace/e2e/e2efixtures"
+	"github.com/eclipse-cfm/cfm-dataspace/tmanager/api"
+	"github.com/eclipse-cfm/cfm-dataspace/tmanager/model/v1alpha1"
 	"github.com/eclipse-cfm/cfm/common/model"
 	"github.com/eclipse-cfm/cfm/common/natsfixtures"
 	"github.com/eclipse-cfm/cfm/common/sqlstore"
-	"github.com/eclipse-cfm/cfm-dataspace/e2e/e2efixtures"
 	papi "github.com/eclipse-cfm/cfm/pmanager/api"
-	"github.com/eclipse-cfm/cfm-dataspace/tmanager/api"
-	"github.com/eclipse-cfm/cfm-dataspace/tmanager/model/v1alpha1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -138,11 +138,18 @@ func verifyDeployAndDispose(t *testing.T, client *e2efixtures.ApiClient) {
 	assert.Equal(t, "test output", stateData["agent.test.output"])
 	assert.True(t, stateData["agent.test.credentials.received"].(bool))
 
+	// The Provision Manager updates the orchestration index asynchronously, so the final state can appear in it after the
+	// response has been applied to the profile
 	var orchestrations []papi.OrchestrationEntry
-	err = client.PostToPManagerWithResponse(
-		"orchestrations/query",
-		model.Query{Predicate: fmt.Sprintf("correlationId = '%s'", statusProfile.ID)}, &orchestrations)
-	require.NoError(t, err)
+	var queryErr error
+	require.Eventually(t, func() bool {
+		orchestrations = nil
+		queryErr = client.PostToPManagerWithResponse(
+			"orchestrations/query",
+			model.Query{Predicate: fmt.Sprintf("correlationId = '%s'", statusProfile.ID)}, &orchestrations)
+		return queryErr != nil || (len(orchestrations) > 0 && orchestrations[0].State == papi.OrchestrationStateCompleted)
+	}, 5*time.Second, 50*time.Millisecond, "Expected the orchestration to be completed in the index")
+	require.NoError(t, queryErr)
 	require.Equal(t, 1, len(orchestrations), "Expected 1 orchestration to be created")
 	assert.Equal(t, papi.OrchestrationStateCompleted, orchestrations[0].State)
 
