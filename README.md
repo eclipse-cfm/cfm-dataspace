@@ -35,6 +35,19 @@ module `github.com/eclipse-cfm/cfm`.
 
 All other `github.com/eclipse-cfm/cfm/...` packages are unchanged.
 
+## Configuration
+
+The Tenant Manager serves its API with the HTTP server and the query endpoints of `cfm`, which documents them. Agents use
+the same server for their health endpoints when `httpPort` is set.
+
+- [The HTTP server](https://github.com/eclipse-cfm/cfm/blob/main/docs/developer/http-server.md): timeouts, limits and
+  TLS. The keys are relative to the prefix of the component, so `http.tls.cert` is `TM_HTTP_TLS_CERT` for the Tenant
+  Manager, whose `httpPort` defaults to `8080`.
+- [Query limits and paging](https://github.com/eclipse-cfm/cfm/blob/main/docs/developer/architecture/query/cfm.query.language.md#paging):
+  `tenants/query` and `participant-profiles/query` return at most 100 entities unless the request sets `limit` (up to
+  10000), and only return the `X-Total-Count` header if it sets `"count": true`. An `offset` or `limit` out of range is
+  answered with `400`.
+
 ## Building and testing
 
 ```sh

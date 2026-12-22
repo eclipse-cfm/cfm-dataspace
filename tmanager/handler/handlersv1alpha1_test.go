@@ -21,13 +21,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/eclipse-cfm/cfm-dataspace/tmanager/api"
+	"github.com/eclipse-cfm/cfm-dataspace/tmanager/model/v1alpha1"
 	cfmauth "github.com/eclipse-cfm/cfm/common/auth"
+	"github.com/eclipse-cfm/cfm/common/model"
 	"github.com/eclipse-cfm/cfm/common/query"
 	"github.com/eclipse-cfm/cfm/common/store"
 	"github.com/eclipse-cfm/cfm/common/system"
 	"github.com/eclipse-cfm/cfm/common/types"
-	"github.com/eclipse-cfm/cfm-dataspace/tmanager/api"
-	"github.com/eclipse-cfm/cfm-dataspace/tmanager/model/v1alpha1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -203,4 +204,60 @@ func TestGetParticipantProfile_ErrorCauseRequiresAdminScope(t *testing.T) {
 	assert.True(t, owner.Error)
 	assert.Equal(t, profile.ErrorDetail, owner.ErrorDetail, "the detail is written for the owner")
 	assert.Empty(t, owner.ErrorCause)
+}
+
+// queryTenantService records the options of the last tenant query and whether the matching tenants were counted.
+type queryTenantService struct {
+	api.TenantService
+	options *store.PaginationOptions
+	counted bool
+}
+
+func (f *queryTenantService) QueryTenants(_ context.Context, _ query.Predicate, options store.PaginationOptions) iter.Seq2[*api.Tenant, error] {
+	f.options = &options
+	return func(yield func(*api.Tenant, error) bool) {
+		yield(&api.Tenant{Entity: api.Entity{ID: "t1"}}, nil)
+	}
+}
+
+func (f *queryTenantService) QueryTenantsCount(context.Context, query.Predicate) (int64, error) {
+	f.counted = true
+	return 250, nil
+}
+
+// TestQueryTenants_Paging verifies the paging contract of the query endpoints: a default limit, a count only on request
+// and an error for a value out of range.
+func TestQueryTenants_Paging(t *testing.T) {
+	tests := []struct {
+		name          string
+		body          string
+		expectedCode  int
+		expectedLimit int64
+		expectedTotal string
+	}{
+		{"default limit without count", `{"predicate":"true"}`, http.StatusOK, model.DefaultQueryLimit, ""},
+		{"count on request", `{"predicate":"true","count":true}`, http.StatusOK, model.DefaultQueryLimit, "250"},
+		{"largest limit", `{"predicate":"true","limit":10000}`, http.StatusOK, model.MaxQueryLimit, ""},
+		{"limit too large", `{"predicate":"true","limit":10001}`, http.StatusBadRequest, 0, ""},
+		{"negative limit", `{"predicate":"true","limit":-1}`, http.StatusBadRequest, 0, ""},
+		{"negative offset", `{"predicate":"true","offset":-1}`, http.StatusBadRequest, 0, ""},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			tenants := &queryTenantService{}
+			handler := NewHandler(tenants, nil, nil, nil, store.NoOpTransactionContext{}, system.NoopMonitor{})
+			w := httptest.NewRecorder()
+
+			handler.queryTenants(w, httptest.NewRequest(http.MethodPost, "/tenants/query", strings.NewReader(test.body)), "/tenants/query")
+
+			require.Equal(t, test.expectedCode, w.Code)
+			assert.Equal(t, test.expectedTotal, w.Header().Get("X-Total-Count"))
+			assert.Equal(t, test.expectedTotal != "", tenants.counted)
+			if test.expectedCode != http.StatusOK {
+				assert.Nil(t, tenants.options, "a rejected query must not reach the service")
+				return
+			}
+			assert.Equal(t, test.expectedLimit, tenants.options.Limit)
+		})
+	}
 }
